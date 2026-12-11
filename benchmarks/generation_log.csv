@@ -1,0 +1,8 @@
+timestamp_utc,model_id,model_repo,style_id,prompt,width,height,steps,guidance_scale,seed,remove_bg,vectorize_svg,generation_time_s,postprocess_time_s,total_time_s,peak_vram_mb
+2026-12-11T06:25:17.850829+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,flat_icon,rocket ship,1024,1024,25,7.5,42,True,True,28.404,0.941,29.345,9169.8
+2026-12-11T08:28:24.183273+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,3d_icon,modern rocket ship,1024,1024,25,7.5,42,True,False,26.756,0.478,27.234,9169.8
+2026-12-11T08:33:13.721309+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,flat_icon,viking ship,1024,1024,25,7.5,42,True,True,14.503,0.578,15.081,9169.8
+2026-12-11T08:33:41.567436+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,flat_icon,viking ship,1024,1024,25,7.5,394526,True,True,14.481,0.41,14.891,9169.8
+2026-12-11T08:34:02.665518+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,illustration,viking ship,1024,1024,25,7.5,394526,True,True,14.746,0.363,15.109,9169.8
+2026-12-11T08:34:25.765518+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,3d_icon,viking ship,1024,1024,25,7.5,519903,True,False,14.572,0.164,14.736,9169.8
+2026-12-11T08:34:51.662634+00:00,sdxl_base,stabilityai/stable-diffusion-xl-base-1.0,badge_logo,viking ship,1024,1024,25,7.5,519903,True,True,14.678,0.631,15.309,9169.8

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated UI Asset Generator</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      display: inline-block;
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 24px 40px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .seed-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seed-row button {
+      width: auto;
+      padding: 0 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .toggle-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button {
+      padding: 11px 16px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      padding: 8px 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .tab:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: #1e293b;
+      background-image:
+        linear-gradient(45deg, #273449 25%, transparent 25%),
+        linear-gradient(-45deg, #273449 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #273449 75%),
+        linear-gradient(-45deg, transparent 75%, #273449 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .canvas-wrap img {
+      max-width: 90%;
+      max-height: 440px;
+      object-fit: contain;
+      display: none;
+    }
+
+    #svgPreview {
+      width: 90%;
+      max-width: 420px;
+      max-height: 420px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #svgPreview svg {
+      width: 100%;
+      height: auto;
+      max-height: 420px;
+    }
+
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px;
+      max-width: 360px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .spinner-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .metric-val {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    details {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    details summary {
+      cursor: pointer;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    details p {
+      margin: 8px 0 0;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .error-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      font-size: 0.84rem;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      text-align: center;
+    }
+
+    .history-item:hover, .history-item.active {
+      border-color: var(--accent);
+    }
+
+    .history-item img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #1e293b;
+    }
+
+    .history-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Automated UI Asset Generator</h1>
+      <span>Open-Source Diffusion Pipeline · Local GPU Inference · PNG &amp; SVG Export</span>
+    </div>
+    <div class="header-right">
+      <span class="badge"><span class="dot"></span><span id="gpuBadge">Detecting GPU...</span></span>
+      <a class="btn-secondary" href="/api/benchmarks/csv" download="generation_log.csv">Export Benchmarks CSV</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Controls -->
+    <section class="panel">
+      <div>
+        <label for="prompt">Asset Description</label>
+        <textarea id="prompt" placeholder="Describe a single UI object (e.g., rocket ship, shopping cart, cloud database)"></textarea>
+        <div class="chips">
+          <span class="chip" onclick="setPrompt('rocket ship')">Rocket ship</span>
+          <span class="chip" onclick="setPrompt('shopping cart')">Shopping cart</span>
+          <span class="chip" onclick="setPrompt('cloud database')">Cloud database</span>
+          <span class="chip" onclick="setPrompt('notification bell')">Notification bell</span>
+          <span class="chip" onclick="setPrompt('security shield lock')">Shield lock</span>
+          <span class="chip" onclick="setPrompt('music headphones')">Headphones</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="model">Diffusion Model</label>
+        <select id="model" onchange="onModelChange()"></select>
+        <div class="hint" id="modelHint"></div>
+      </div>
+
+      <div>
+        <label for="style">UI Asset Style</label>
+        <select id="style" onchange="onStyleChange()"></select>
+        <div class="hint" id="styleHint"></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="steps">Inference Steps</label>
+          <input id="steps" type="number" min="1" max="60" value="25" />
+        </div>
+        <div>
+          <label for="guidance">Guidance Scale (CFG)</label>
+          <input id="guidance" type="number" min="0" max="20" step="0.5" value="7.5" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="size">Resolution</label>
+          <select id="size">
+            <option value="512">512 × 512</option>
+            <option value="768">768 × 768</option>
+            <option value="1024" selected>1024 × 1024</option>
+          </select>
+        </div>
+        <div>
+          <label for="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" type="number" value="42" min="0" />
+            <button type="button" onclick="randomizeSeed()" title="Random seed">Dice</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle-item">
+          <span>Remove Background (Transparent PNG)</span>
+          <input id="removeBg" type="checkbox" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Vectorize to Scalable SVG</span>
+          <input id="vectorizeSvg" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div id="errorBox" class="error-box"></div>
+
+      <button id="genBtn" class="btn-primary" onclick="generate()">Generate UI Asset</button>
+    </section>
+
+    <!-- Right Preview & Telemetry -->
+    <section class="panel">
+      <div class="preview-header">
+        <div class="tabs">
+          <button class="tab active" id="tabFinal" onclick="setView('final')">Transparent PNG</button>
+          <button class="tab" id="tabRaw" onclick="setView('raw')" disabled>Original</button>
+          <button class="tab" id="tabSvg" onclick="setView('svg')" disabled>Vector SVG</button>
+        </div>
+        <div class="actions">
+          <button class="btn-secondary" id="dlPngBtn" onclick="downloadPng()" disabled>Download PNG</button>
+          <button class="btn-secondary" id="dlSvgBtn" onclick="downloadSvg()" disabled>Download SVG</button>
+          <button class="btn-secondary" id="copySvgBtn" onclick="copySvg()" disabled>Copy SVG</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="placeholder" id="placeholder">
+          Enter a prompt on the left (e.g., <strong>rocket ship</strong>) and click <strong>Generate UI Asset</strong>.<br /><br />
+          Tip: Press <strong>Ctrl + Enter</strong> to generate quickly.
+        </div>
+        <img id="previewImg" alt="Generated UI Asset" />
+        <div id="svgPreview"></div>
+        <div class="spinner-overlay" id="spinner">
+          <div class="spinner"></div>
+          <div id="spinnerText">Generating asset on local GPU...</div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">Diffusion Time</div>
+          <div class="metric-val" id="mGenTime">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Post-Process</div>
+          <div class="metric-val" id="mPostTime">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Peak VRAM</div>
+          <div class="metric-val" id="mVram">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Model / Seed</div>
+          <div class="metric-val" id="mModel">—</div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Inspect Engineered Prompt</summary>
+        <p id="promptInspect">Generate an asset to inspect the full engineered prompt and negative prompt.</p>
+      </details>
+
+      <div>
+        <label>Session History (click to compare)</label>
+        <div class="history-grid" id="historyGrid">
+          <div class="hint">No assets generated in this session yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let configData = null;
+    let currentAsset = null;
+    let currentView = "final";
+    const historyItems = [];
+
+    async function init() {
+      try {
+        const res = await fetch("/api/config");
+        configData = await res.json();
+
+        const hw = configData.hardware;
+        document.getElementById("gpuBadge").textContent =
+          hw.device === "cuda" ? `${hw.gpu_name} (${hw.total_vram_gb} GB VRAM)` : "CPU Mode";
+
+        const modelSel = document.getElementById("model");
+        modelSel.innerHTML = configData.models
+          .map(m => `<option value="${m.id}">${m.label}</option>`)
+          .join("");
+        modelSel.value = configData.default_model;
+
+        const styleSel = document.getElementById("style");
+        styleSel.innerHTML = configData.styles
+          .map(s => `<option value="${s.id}">${s.label}</option>`)
+          .join("");
+
+        onModelChange();
+        onStyleChange();
+      } catch (err) {
+        showError("Failed to load backend config: " + err.message);
+      }
+    }
+
+    function onModelChange() {
+      if (!configData) return;
+      const id = document.getElementById("model").value;
+      const m = configData.models.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("modelHint").textContent = m.description;
+      document.getElementById("steps").value = m.default_steps;
+      document.getElementById("guidance").value = m.default_guidance;
+      document.getElementById("size").value = String(m.default_size);
+    }
+
+    function onStyleChange() {
+      if (!configData) return;
+      const id = document.getElementById("style").value;
+      const s = configData.styles.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("styleHint").textContent = s.description;
+      document.getElementById("removeBg").checked = s.default_remove_bg;
+      document.getElementById("vectorizeSvg").checked = s.recommended_svg;
+    }
+
+    function setPrompt(text) {
+      document.getElementById("prompt").value = text;
+      document.getElementById("prompt").focus();
+    }
+
+    function randomizeSeed() {
+      document.getElementById("seed").value = Math.floor(Math.random() * 1000000);
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
+      } else {
+        box.style.display = "block";
+        box.textContent = msg;
+      }
+    }
+
+    async function generate() {
+      const prompt = document.getElementById("prompt").value.trim();
+      if (!prompt) {
+        showError("Please enter an asset description first.");
+        return;
+      }
+      showError("");
+
+      const btn = document.getElementById("genBtn");
+      const spinner = document.getElementById("spinner");
+      const modelId = document.getElementById("model").value;
+      document.getElementById("spinnerText").textContent =
+        `Running ${modelId} on local GPU (first switch may download weights)...`;
+
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      spinner.style.display = "flex";
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt,
+            model: modelId,
+            style: document.getElementById("style").value,
+            steps: Number(document.getElementById("steps").value),
+            guidance_scale: Number(document.getElementById("guidance").value),
+            size: Number(document.getElementById("size").value),
+            seed: Number(document.getElementById("seed").value),
+            remove_bg: document.getElementById("removeBg").checked,
+            vectorize_svg: document.getElementById("vectorizeSvg").checked,
+          }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || `Server error (${res.status})`);
+        }
+
+        const data = await res.json();
+        data.user_prompt = prompt;
+        historyItems.unshift(data);
+        renderHistory();
+        selectAsset(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate UI Asset";
+        spinner.style.display = "none";
+      }
+    }
+
+    function selectAsset(asset) {
+      currentAsset = asset;
+      document.getElementById("placeholder").style.display = "none";
+
+      document.getElementById("tabRaw").disabled = !asset.raw_image;
+      document.getElementById("tabSvg").disabled = !asset.svg;
+      document.getElementById("dlPngBtn").disabled = false;
+      document.getElementById("dlSvgBtn").disabled = !asset.svg;
+      document.getElementById("copySvgBtn").disabled = !asset.svg;
+
+      const m = asset.metrics;
+      document.getElementById("mGenTime").textContent = `${m.generation_time_s}s`;
+      document.getElementById("mPostTime").textContent = `${m.postprocess_time_s}s`;
+      document.getElementById("mVram").textContent = `${m.peak_vram_mb} MB`;
+      document.getElementById("mModel").textContent = `${m.model_id} · #${m.seed}`;
+
+      document.getElementById("promptInspect").innerHTML =
+        `<strong>Positive:</strong> ${escapeHtml(asset.full_prompt)}` +
+        (asset.negative_prompt ? `<br /><br /><strong>Negative:</strong> ${escapeHtml(asset.negative_prompt)}` : "");
+
+      setView("final");
+      renderHistory();
+    }
+
+    function setView(mode) {
+      if (!currentAsset) return;
+      currentView = mode;
+
+      document.getElementById("tabFinal").classList.toggle("active", mode === "final");
+      document.getElementById("tabRaw").classList.toggle("active", mode === "raw");
+      document.getElementById("tabSvg").classList.toggle("active", mode === "svg");
+
+      const img = document.getElementById("previewImg");
+      const svgBox = document.getElementById("svgPreview");
+
+      if (mode === "svg" && currentAsset.svg) {
+        img.style.display = "none";
+        svgBox.style.display = "flex";
+        svgBox.innerHTML = currentAsset.svg;
+      } else {
+        svgBox.style.display = "none";
+        img.style.display = "block";
+        img.src = (mode === "raw" && currentAsset.raw_image) ? currentAsset.raw_image : currentAsset.image;
+      }
+    }
+
+    function renderHistory() {
+      const grid = document.getElementById("historyGrid");
+      if (historyItems.length === 0) return;
+      grid.innerHTML = "";
+      historyItems.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "history-item" + (item === currentAsset ? " active" : "");
+        card.onclick = () => selectAsset(item);
+        card.innerHTML = `
+          <img src="${item.image}" alt="history" />
+          <div class="history-meta" title="${escapeHtml(item.user_prompt)}">${escapeHtml(item.user_prompt)}</div>
+          <div class="history-meta">${item.metrics.model_id} · ${item.metrics.generation_time_s}s</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function slugify(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "ui-asset";
+    }
+
+    function downloadPng() {
+      if (!currentAsset) return;
+      const a = document.createElement("a");
+      a.href = (currentView === "raw" && currentAsset.raw_image) ? currentAsset.raw_image : currentAsset.image;
+      a.download = `${slugify(currentAsset.user_prompt)}-${currentAsset.metrics.style_id}.png`;
+      a.click();
+    }
+
+    function downloadSvg() {
+      if (!currentAsset || !currentAsset.svg) return;
+      const blob = new Blob([currentAsset.svg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slugify(currentAsset.user_prompt)}-${currentAsset.metrics.style_id}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function copySvg() {
+      if (!currentAsset || !currentAsset.svg) return;
+      await navigator.clipboard.writeText(currentAsset.svg);
+      const btn = document.getElementById("copySvgBtn");
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = orig; }, 1400);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        generate();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
